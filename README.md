@@ -4,7 +4,7 @@
 
 hopo (formerly Lantoss) is a free, open-source app for Windows, macOS and Linux. The Android app is coming to Google Play. Files go straight from one device to another on your own network, encrypted, and nothing is uploaded anywhere.
 
-**Latest version: 2.7.4 for Windows, Mac and Linux.** All downloads are on the **[Releases page](https://github.com/namishkashyap/Hopo/releases)**.
+**Latest version: 2.7.4 for Windows, Mac and Linux.** All downloads are on the **[Releases page](https://github.com/namishkashyap/hopo-desktop/releases)**.
 
 ---
 
@@ -24,17 +24,17 @@ hopo (formerly Lantoss) is a free, open-source app for Windows, macOS and Linux.
 
 ## Download
 
-Pick the file for your device. Each link downloads the file directly from the [2.7.4 release](https://github.com/namishkashyap/Hopo/releases/tag/v2.7.4).
+Pick the file for your device. Each link downloads the file directly from the [2.7.4 release](https://github.com/namishkashyap/hopo-desktop/releases/tag/v2.7.4).
 
 | Device | File to download | Size |
 |---|---|---|
-| **Windows 10 / 11** (most people) | [hopo-Users-Setup-2.7.4-x64.msi](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-Users-Setup-2.7.4-x64.msi) | 75 MB |
-| **Windows 10 / 11** (the person who manages devices and settings) | [hopo-Admin-Setup-2.7.4-x64.msi](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-Admin-Setup-2.7.4-x64.msi) | 75 MB |
-| **Mac with Apple Silicon** (M1, M2, M3, M4) | [hopo-2.7.4-macOS-AppleSilicon.zip](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-macOS-AppleSilicon.zip) | 57 MB |
-| **Mac with an Intel processor** | [hopo-2.7.4-macOS-Intel.zip](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-macOS-Intel.zip) | 60 MB |
-| **Linux** (Ubuntu, Debian, Mint, Pop!_OS; 64-bit PC) | [hopo_2.7.4_amd64.deb](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo_2.7.4_amd64.deb) | 60 MB |
-| **Linux on ARM** (Raspberry Pi OS 64-bit and similar) | [hopo_2.7.4_arm64.deb](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo_2.7.4_arm64.deb) | 57 MB |
-| **Any other Linux** (Fedora, Arch, openSUSE…) | [x64 .tar.gz](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-linux-x64.tar.gz) · [arm64 .tar.gz](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-linux-arm64.tar.gz) | 57–60 MB |
+| **Windows 10 / 11** (most people) | [hopo-Users-Setup-2.7.4-x64.msi](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-Users-Setup-2.7.4-x64.msi) | 75 MB |
+| **Windows 10 / 11** (the person who manages devices and settings) | [hopo-Admin-Setup-2.7.4-x64.msi](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-Admin-Setup-2.7.4-x64.msi) | 75 MB |
+| **Mac with Apple Silicon** (M1, M2, M3, M4) | [hopo-2.7.4-macOS-AppleSilicon.zip](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-macOS-AppleSilicon.zip) | 57 MB |
+| **Mac with an Intel processor** | [hopo-2.7.4-macOS-Intel.zip](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-macOS-Intel.zip) | 60 MB |
+| **Linux** (Ubuntu, Debian, Mint, Pop!_OS; 64-bit PC) | [hopo_2.7.4_amd64.deb](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo_2.7.4_amd64.deb) | 60 MB |
+| **Linux on ARM** (Raspberry Pi OS 64-bit and similar) | [hopo_2.7.4_arm64.deb](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo_2.7.4_arm64.deb) | 57 MB |
+| **Any other Linux** (Fedora, Arch, openSUSE…) | [x64 .tar.gz](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-linux-x64.tar.gz) · [arm64 .tar.gz](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-linux-arm64.tar.gz) | 57–60 MB |
 | **iPhone, iPad or any phone without the app** | Nothing to download: see [Phones without the app](#phones-without-the-app) | — |
 
 Install hopo on every device you want to share between, and keep them on the **same Wi-Fi or home network**.
@@ -54,7 +54,7 @@ hopo for Windows comes as two apps. Most people need **hopo Users**.
 | **hopo Users** | `hopo-Users-Setup-2.7.4-x64.msi` | Home, Send files, Text & links and Transfers. For everyone who just shares files. |
 | **hopo Admin** | `hopo-Admin-Setup-2.7.4-x64.msi` | Everything in hopo Users, plus Devices, shared folders, Sync, History and Settings. For the person who manages the devices. |
 
-Prefer not to install? [hopoUsers.exe](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopoUsers.exe) and [hopoAdmin.exe](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopoAdmin.exe) run on their own without setup.
+Prefer not to install? [hopoUsers.exe](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopoUsers.exe) and [hopoAdmin.exe](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopoAdmin.exe) run on their own without setup.
 
 ### How to install
 
@@ -86,8 +86,8 @@ Requires **macOS 14 Sonoma or later**.
 ### Which file do I need?
 
 Click the **Apple menu** (top-left corner) → **About This Mac**:
-- **Chip: Apple M1, M2, M3 or M4** → download [hopo-2.7.4-macOS-AppleSilicon.zip](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-macOS-AppleSilicon.zip)
-- **Processor: Intel** → download [hopo-2.7.4-macOS-Intel.zip](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-macOS-Intel.zip)
+- **Chip: Apple M1, M2, M3 or M4** → download [hopo-2.7.4-macOS-AppleSilicon.zip](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-macOS-AppleSilicon.zip)
+- **Processor: Intel** → download [hopo-2.7.4-macOS-Intel.zip](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-macOS-Intel.zip)
 
 ### How to install
 
@@ -115,7 +115,7 @@ hopo needs a desktop session (X11, or Wayland with XWayland).
 
 ### Ubuntu, Debian, Linux Mint, Pop!_OS (.deb)
 
-Download [hopo_2.7.4_amd64.deb](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo_2.7.4_amd64.deb) (or [hopo_2.7.4_arm64.deb](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo_2.7.4_arm64.deb) for ARM), then in a terminal:
+Download [hopo_2.7.4_amd64.deb](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo_2.7.4_amd64.deb) (or [hopo_2.7.4_arm64.deb](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo_2.7.4_arm64.deb) for ARM), then in a terminal:
 
 ```sh
 cd ~/Downloads
@@ -126,7 +126,7 @@ Start **hopo** from your applications menu, or run `hopo`. Uninstall with `sudo 
 
 ### Any other distribution (.tar.gz)
 
-Download [hopo-2.7.4-linux-x64.tar.gz](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-linux-x64.tar.gz) (or the [arm64 version](https://github.com/namishkashyap/Hopo/releases/download/v2.7.4/hopo-2.7.4-linux-arm64.tar.gz)), then:
+Download [hopo-2.7.4-linux-x64.tar.gz](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-linux-x64.tar.gz) (or the [arm64 version](https://github.com/namishkashyap/hopo-desktop/releases/download/v2.7.4/hopo-2.7.4-linux-arm64.tar.gz)), then:
 
 ```sh
 cd ~/Downloads
@@ -183,7 +183,7 @@ Every version is tested before release: automated checks, screen checks, a break
 - **Does it need the internet?** No. Your devices only need to be on the same network.
 - **Is it safe?** Every connection is encrypted and pinned to the device you paired with, and nothing is sent until the receiver accepts (unless they chose **Always accept** for that device). The code is open for anyone to read.
 - **Why does my computer or phone warn me when installing?** The builds aren't signed with a paid Microsoft, Apple or Google certificate, so each system asks you to confirm once. The steps above show what to click.
-- **Older versions?** Every version is on the [Releases page](https://github.com/namishkashyap/Hopo/releases). All versions from 2.0.2 on can pair with each other.
+- **Older versions?** Releases are on the [Releases page](https://github.com/namishkashyap/hopo-desktop/releases). All versions from 2.0.2 on can pair with each other.
 
 ---
 
