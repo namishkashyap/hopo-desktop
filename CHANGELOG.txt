@@ -1,0 +1,464 @@
+2026-11-25 - hopo 2.6.8: lighter when idle, sends around problem files, Android app
+
+Windows: hopo no longer rewrites its data file every few seconds while idle,
+pages redraw only when something changed, animations pause in the tray, and
+approval windows show with a taskbar button when hopo is hidden. A folder with
+a reserved, too-long or unopenable name, a link or a file in use is still sent;
+the transfer lists what was left out. The Ctrl+Shift+S ring has the waving Home
+rings, sends without opening hopo and shows a small notice. Android (2.6.5 to
+2.6.8): the hopo app with the same screens, Accept from the notification, trusted
+PCs, Delete in Transfers, and the Text panel opens reliably.
+
+2026-11-24 - hopo 2.6.4: no more freezes, delete a transfer, livelier send ring
+
+Windows: the window no longer stops responding while the phone page starts,
+while settings are saved, during the network check or when a drive is
+unplugged. hopo Admin can delete one finished transfer from Transfers and
+History (received files stay). The Ctrl+Shift+S ring opens with motion and
+colour: a turning rainbow orbit, devices that pop in, each in its own colour.
+
+2026-11-24 - hopo 2.6.3: Send with hopo in the first Windows 11 menu
+
+Windows 11: right-click files or folders and Send with hopo is in the first
+menu, with your paired PCs in its submenu. Setup asks once for administrator
+approval so Windows trusts hopo's own signature; choose No to keep it under
+Show more options. hopo Users and hopo Admin each have their own entry.
+
+2026-11-24 - hopo 2.6.2: smoother app, taskbar icon, send ring
+
+Windows: Home no longer lags. Its animations run at a steady 30 frames a second,
+stop when hopo is minimised or in the tray, and no longer pile up during
+transfers. The taskbar shows the hopo icon, and the icon is sharp at every size.
+New: select files in File Explorer or on the desktop and press Ctrl+Shift+S to
+send them from a ring of your connected PCs and phones (change or turn off the
+shortcut in Settings).
+
+2026-11-24 - hopo 2.6.0: fixes from the break test, and hopo for Android
+
+Windows: hopo starts even when its data files are damaged, locked or very large,
+Connect always shows the matching code when approval is on, sync skips one
+problem file instead of stopping, the phone page marks files it cannot send,
+uninstalling hopo Users or hopo Admin no longer breaks the other, and the app
+follows Windows contrast themes. Android: a first hopo app (APK) that pairs
+with PCs, sends and receives files and text, and adds Share to hopo.
+
+2026-11-04 - hopo 2.5.3: each phone browser shows once
+
+A phone or tablet that opened the page again (a new tab, another address for
+the page, a lost cookie) was shown again on Home, so one iPad could appear in
+three places. Home, Send to and Devices now show each browser once, old copies
+are cleared, and Disconnect ends every copy.
+
+2026-11-04 - hopo 2.5.2: remove a chosen file before sending
+
+On the phone and browser page, each chosen file now has a x button to remove
+just that file, and Add more adds to the list instead of replacing it. The
+Home Send files panel in the app lists the chosen files and folders, each
+with a x button.
+
+2026-11-04 - hopo 2.5.1: rounder Home glow, brighter rings, faster menu
+
+The glow around This PC on Home is now a true circle. The wavy rings are
+thinner, there are three more of them (amber, sky blue and coral) and they
+glow more. The menu opens faster and animates every time, not only the first.
+
+2026-11-03 - hopo 2.5.0: new phone and browser page
+
+The page phones and browsers open is rebuilt from the hopo design: tabs for
+Send, Get, Text & links and Folders, a PC card beside them, and a profile
+button for your name, picture and appearance. On a phone the tabs move to a
+bottom bar. hopo Users and hopo Admin both serve the new page.
+
+2026-11-03 - hopo 2.4.0: hopo Users and hopo Admin, smaller downloads
+
+hopo is now two separate Windows apps with their own setup files: hopo Users
+(hopoUsers.exe, formerly Lantoss.exe) and hopo Admin (hopoAdmin.exe). There
+is no admin PIN and no switching between them; give each person the app they
+need. Each setup holds one app, so downloads are about half the size of 2.3.
+
+Share with hopo is in the right-click menu (on Windows 11 under Show more
+options). The Windows 11 menu package from earlier versions is removed.
+
+2026-11-03 - hopo 2.3.0: trusted devices and a separate hopo Admin app
+
+Always allow a phone and it connects and sends files without asking again,
+even after hopo restarts. Trusted PCs send files without the accept prompt.
+A floating Waiting for approval card on Home, and the Phone panel, let you
+Allow, Always allow or Block a phone without opening another page.
+
+hopo Admin is now its own app (hopoAdmin.exe) with its own Start menu entry
+and taskbar button. It asks for the admin PIN when it opens. hopo and hopo
+Admin share the same data, so opening one closes the other.
+
+2026-11-03 - hopo 2.2.0: admin and user modes
+
+Windows has two apps in the Start menu. "hopo" is user mode: Home, Send
+files, Text & links and Transfers. "hopo Admin" asks for an admin PIN (you
+create it the first time) and shows every page and setting. The menu
+switches between them, and the top bar shows ADMIN or USER.
+
+Home shows only devices that are on the network right now. PCs that are
+offline are listed on the new Past connections page. Home is now the first
+item in the menu.
+
+2026-10-31 - hopo 2.1.3: ring glow, taskbar icon, HTTP phone page
+
+The Home wave rings are smooth curves with a wide soft glow. The coloured
+line on top of each box is gone; the white edge light stays. Hovering a
+device shows a round highlight, and animations can run at up to 120 frames
+per second on fast screens.
+
+The taskbar and new pins show the hopo icon (unpin and pin again to update
+an old pin). The phone page now uses plain HTTP by default, so phones no
+longer warn about an untrusted certificate. HTTPS can be turned back on in
+Settings.
+
+2026-10-31 - hopo 2.1.2: motion fixes, calmer rings, design background
+
+Fixed an error that appeared after changing the theme or closing the menu
+("Cannot animate the X property"). Motion is smoother: no per-frame blur,
+lighter glows and cheaper shadows.
+
+Home now has seven thinner, slower wave rings, and they ease into the
+pointer slow-down instead of jumping. Every page has the design's faint
+background rings and window-sized purple and green glows, with more colour
+in the light theme. Chips and badges are rounded rectangles, and phone
+links are shown without https://.
+
+2026-10-31 - hopo 2.1.1: motion and Home panels
+
+The motion from the design is in. Buttons spring and their icons wiggle,
+cards have a sweeping edge light and a sliding purple-to-mint line, pages
+rise into place, the glows drift, and the menu grows out of its button.
+
+Home has twelve glowing wave rings that spin, morph and slow down near the
+pointer, water ripples from this PC, and blinking device dots with radar
+pings. Hovering a device shows its card. The dock opens Send files, Folder,
+Text and Phone panels that rise from their button and work in place:
+choose or drop files and a device and send, share a folder, share text, or
+scan the phone code. Motion follows the system setting for animations.
+
+2026-10-31 - hopo 2.1.0: new name, new look
+
+Lantoss is now hopo, with a new logo and a redesigned UI in a dark theme and a
+matching light theme (System, Light and Dark still work). A top bar and a
+slide-out menu replace the sidebar. Home is a nearby radar with this PC in the
+middle and your PCs and phones around it, plus a dock for sending files,
+sharing a folder or text, and opening the phone page. Cards are glass over
+soft glows, and the phone page has the same look.
+
+Upgrading keeps settings, pairings, history and received files. The Windows
+MSI replaces Lantoss 2.0.x, the macOS installer removes Lantoss.app, and the
+Linux .deb replaces the lantoss package. On Windows the program file is still
+Lantoss.exe and the Windows 11 Explorer menu still reads "Share with Lantoss"
+until that menu is rebuilt.
+
+2026-10-30 - Lantoss 2.0.2: home-network security and send to phones
+
+New PCs and phones are approved on this PC (Settings → "Ask before a new
+computer or phone connects", on by default). A first pairing is confirmed on
+both screens, and auto-connect only reconnects PCs that are already paired.
+A new phone waits until the PC clicks Allow, or until it enters the access
+code. Until then it cannot see files, folders, notes or other PCs.
+
+The phone page is encrypted (HTTPS) with the PC's own certificate. Phones
+show a certificate warning once. Plain HTTP and the .local name only
+redirect to the encrypted page.
+
+Pairing uses a commit-then-reveal comparison code, so it can't be guessed
+offline. New pairings need 2.0.2 on both PCs; PCs that are already paired
+keep working.
+
+Send to a phone: the Send page lists approved phones and browsers, and
+files sent to one appear only on that phone.
+
+Shared spaces can be limited to chosen PCs.
+
+Received files carry the Windows "downloaded" mark, and shortcut or
+desktop.ini files are saved with .txt added. Approval windows warn about
+programs and scripts, look-alike names and hidden characters.
+
+Per-device limits stop one device from flooding connections, approval
+prompts or notes. Disconnect and Block take effect immediately. Phones never
+see local paths in error messages. Data files on macOS and Linux are
+readable only by the user, and sync keeps the newest five versions. The
+macOS installer checks the app's seal instead of re-signing it.
+
+2026-10-26 - Lantoss 2.0.1: phone address and macOS install
+
+The Phone & browser QR code and copied link now use the computer's IP
+address, which works on every phone. Many Android phones cannot open .local
+names. The local name is shown alongside it for iPhones, iPads and
+computers. Admins can choose the name in Settings → Phone page address, for
+example family-share for http://family-share.local. Names are now published
+on any port, so Linux and computers with port 80 in use get a name too,
+with the port in the link.
+
+The macOS app is now one single-file executable plus native libraries. The
+whole bundle is sealed and ad-hoc signed while packaging (rcodesign 0.29.0,
+pinned by SHA-256), so Info.plist and every resource are covered. In 2.0.0
+the bundle was unsealed, which made macOS report the downloaded app as
+"damaged"; now macOS shows its normal one-time "Open Anyway" prompt. The
+download also includes a double-clickable "Install Lantoss.command", which
+copies the app to Applications and clears the download flag.
+
+2026-10-26 - Lantoss 2.0: people, pictures, notifications and security fixes
+
+New macOS and Linux apps (source/Desktop, Avalonia) run the same sharing
+engine with every screen of the Windows app: send, devices and browsers,
+transfers, phone & browser QR, text & links, shared spaces, two-way sync,
+history and settings. They also include the approval and pairing dialogs,
+system notifications and a tray menu. On macOS and Linux the device key is a
+PKCS#12 file readable only by the user. Packages:
+- macOS: Lantoss.app for Apple Silicon and Intel (zip with install.sh)
+- Linux: .deb and .tar.gz for x64 and arm64
+INSTALL.md covers each platform. The previous Windows-only version stays on
+the release/1.x branch and the v1.9.0 release.
+
+Phones and PCs connected through the web page now appear in Devices and Home.
+Each shows its name, picture, device type, address and last activity, and can
+be disconnected. Visitors choose a name and picture on the page. The picture is
+cropped and re-encoded to a 128 px JPEG, and the server accepts only small
+PNG/JPEG data. The PC owner can set a profile picture in Settings, shown in the
+sidebar and on the page. Lantoss shows a Windows notification as soon as a PC
+or browser asks to send files, and clicking it opens the app. The approval
+window, Transfers, History and notes now show the sender's name, device type
+and address. An optional setting saves received files in Inbox\<sender>.
+The design is refreshed: deeper ink, a stronger emerald accent, bold
+headings, rounder controls and a solid active sidebar item, in the app and on
+the page.
+
+Security fixes:
+- Code-protected direct pairing now needs on-screen confirmation on both PCs,
+  so an access code relayed through a spoofed advert cannot pair silently.
+- .local names only redirect to the PC's IP address, so a device that takes
+  over the name cannot reach the portal's cookies or API.
+- The elevated firewall script escapes curly single quotes in the app path.
+- One IP address can hold at most four browser sessions.
+- Expanded 8.3 short names (FLOWSH~1) are validated, so they cannot reach the
+  reserved .flowshare- folders.
+
+2026-10-22 - Lantoss 1.9: local address, text/link board and lighter sync
+
+Added automatic share-wollvo.local on HTTP port 80, per-device local names,
+conflict probing/defense, short renewable leases and owner handoff. The browser
+lists other discovered 1.9 PCs. Disabled discovery withdraws names. HTTP Host
+and Origin checks accept only owned local names and actual listener addresses.
+Port conflicts or unsupported/blocked mDNS retain a visible direct QR fallback.
+No hosts-file, system DNS or router settings are changed.
+
+Shared-folder Refresh reloads the current subfolder in the app and browser,
+queues native refresh during in-flight loads, and rejects stale browser responses
+without erasing upload selection. Added Text & links in the app and browser with
+paired TLS PC sends, explicit copy/open actions, safe literal rendering, bounded
+atomic local storage and draft preservation.
+
+Sync now caches immutable snapshots, uses filesystem notifications, metadata
+sweeps and rolling checksum audits, streams hashes through a bounded reader,
+reuses unchanged remote manifests and removes baseline cloning from hot guards.
+Watcher failures restart with polling recovery; edits arriving during scans are
+retained. Manual Sync now remains a full checksum check. Existing conflict,
+version, authorization, unavailable-root and deletion behavior is preserved.
+
+Validation: 234 C# checks passed (two existing environment-limited skips), 25
+native COM, 25 WPF UI and 16 browser DOM checks passed. Twenty theme/page renders
+and packaged HTTP preview passed. Real browser automation could not reach its
+loopback preview on this host; physical phone/Wi-Fi and installation acceptance
+remain unverified. See VERIFICATION.md for evidence and boundaries.
+
+2026-10-20 - Lantoss 1.8: Windows 11 main menu and simpler Home
+
+Added a native x64 IExplorerCommand submenu and signed sparse identity package,
+with remembered-PC choices, a picker and one bounded multiselection handoff.
+The MSI registers the Windows 11 menu after explicit development-publisher
+consent; Windows 10 retains its classic menu. Added native COM and decoding
+checks, installer verification, build/signing scripts and developer instructions.
+Simplified Home to file selection, device rows and one phone/browser action.
+Preserved appearance modes, server startup, receiver approval, shared folders
+and sync. Live installation and Explorer placement need target-desktop acceptance.
+
+2026-10-20 - Lantoss 1.7: installer, Explorer sharing and sign-in server
+
+Added a per-user x64 MSI with optional Explorer/desktop/startup features, Start
+menu entries, repair/upgrade metadata and scoped uninstall cleanup. Added
+Share with Lantoss cascades for files/folders with saved-PC targets, validated
+single-instance IPC and coalesced shell requests. Named-PC choices queue normal
+pinned-TLS transfers; receiver approval remains. Added sign-in launch, automatic
+server startup, background tray receiving/sync and explicit tray Exit.
+
+2026-10-20 - Lantoss 1.6: rename, appearance and developer documentation
+
+Renamed the executable/projects/resources, window/tray/dialogs, browser and
+history export. Preserve existing stores and legacy protocol/backup identifiers.
+Introduced the teal/mint Light and Dark palettes, dynamic action foregrounds,
+themed checkboxes and a sidebar System/Light/Dark selector that saves immediately.
+The responsive phone page supports its own saved appearance and live System mode.
+Added architecture/invariant comments and DEVELOPER_GUIDE.md with a source map.
+Added appearance contrast/persistence, upgrade and browser appearance regressions.
+
+Earlier versions below were published under the FlowShare name.
+
+2026-10-19 — FlowShare 1.5: automatic Private firewall setup and PC selector fix
+
+Request: explicitly authorize automatic Private-network firewall configuration
+and fix Shared Spaces showing the Peer record instead of the PC's name.
+
+Changes: automatic app-specific inbound firewall setup through Windows UAC;
+Private profile/local IPv4 subnet/actual native-browser ports plus UDP discovery;
+stable rule updates, prior local app-denial repair preserving Public/Domain
+blocks, self-verification, deferred retry after cancellation, and settings opt-out.
+No global firewall, router, network-category, other-app, or managed-policy changes.
+
+The custom ComboBox now forwards its display-template selector/string format.
+Shared Spaces uses an explicit name/ellipsis template and compact 40px selector;
+Peer.ToString returns Name as a fallback. Send's populated selector is checked too.
+The UDP test fixture uses an isolated port rather than competing with a running app.
+
+Validation: 176 C# checks passed, one symbolic-link fixture skipped; eight native
+populated UI regressions and six browser state checks passed; syntax/format/build,
+embedded browser preview, and package hashes checked. Firewall scripts were tested
+with mocked cmdlets; real Windows administrator approval and rule application
+still occur when the user runs this version. See VERIFICATION.md.
+
+2026-10-19 — FlowShare 1.4: native shared folders and automatic two-way sync
+
+Request: sync new/changed files between PCs automatically, improve failed
+discovery/transfers, and browse another PC's shared folders inside the app.
+
+Changes: native TLS space browsing, verified downloads and batch-approved
+uploads; automatic two-way sync with persisted links and one-time host grants;
+initial merges, empty folders, checksum revision guards, conflict copies on both
+PCs, previous-version backups, offline retries and app-restart recovery;
+pause/remove/revoke controls and unpair cleanup. Deletions do not propagate.
+Discovery now uses mDNS plus UDP 48587 LAN broadcast; direct pairing is automatic
+with an opt-out and code/block policy checks. Remembered peers are probed, stale
+addresses can fall back without changing key pins, and adapters recover on change.
+A native connection diagnostic screen opens Windows settings and copies a report.
+
+Technical: paired native space RPCs, per-chunk authorization, confined paths,
+three outgoing space connection slots, streamed SHA-256 verification, atomic
+keep-both/manual saves and revision-checked sync replacement with version backups;
+separate bounded atomic sync-state.json. No firewall/router modification or
+privilege helper is included. Physical router behavior cannot be guaranteed.
+
+Validation: 166 C# checks and six browser DOM-state checks passed; one privileged
+symbolic-link fixture skipped. Strict compilation, formatting, native previews,
+loopback browser diagnostics, and archive hashes are recorded in VERIFICATION.md.
+Both PCs need 1.4 for native folder
+browsing and sync. The older browser remains available for phones over local HTTP.
+
+2026-10-19 — FlowShare 1.3: Shared Spaces and live transfer speed
+
+Request: display transfer speed, make Shared Spaces functional, and provide an
+easy button to open browser file transfer.
+
+Changes: top-bar Open in browser button; persistent explicitly selected folder
+spaces, read-only by default; browser folder navigation/downloads; optional
+Read & upload permission with host approval and pinned folder destinations;
+stop/remove/permission-change revocation without deleting local files. Spaces
+have browser/open-folder controls and real availability/host-drive free space.
+Browser uploads/downloads show measured byte progress, speed, ETA, and terminal
+average; native phone/space pages show aggregate active speed. Native Transfers
+continues to show measured speed/ETA. Direct/no-code defaults remain available.
+
+Affected files: Core models/metadata/SpaceCatalog; Networking BrowserPortal and
+BrowserSpaces; browser HTML/CSS/JS; UI SharedSpacesPage, AppShell, Shell, dialogs,
+PhoneBrowserPage, SettingsPage and project version; tests; delivery guides.
+
+Checks: 128 C# integration checks passed, one symbolic-link fixture skipped;
+6 browser DOM state checks and JavaScript syntax passed. Speed checks use paced
+real loopback streams and exact byte totals, not invented Wi-Fi rates. Physical
+phone/PC/router, key-store startup, and browser visual checks remain external.
+See VERIFICATION.md for build, preview, and package checks.
+
+2026-10-19 — FlowShare 1.2: direct access and phone/browser sharing
+
+Request: remove all default connection codes/comparison prompts, offer optional
+code protection, and support phone browsers for sharing content.
+
+Changes: default direct PC connection with saved-key trust; optional expiring
+access code; a Phone & browser screen with a local link and QR; selected PC-file
+downloads; batch-approved phone uploads with progress/cancel, atomic keep-both
+saves, and separate browser history. Browser sessions are reset when protection
+changes. Home/Send include phone sharing actions. Settings and guides explain
+actual HTTP transport, access scope, native trust, and physical-test limits.
+
+Affected files: Core models/project, Networking/BrowserPortal.cs, TransferEngine,
+Wire and discovery; Browser HTML/CSS/JS; UI PhoneBrowserPage, dialogs/settings,
+home/send/devices/transfers/app shell/program/project; tests; guides/licensing.
+
+Technical: ASP.NET Core 10 Kestrel with private-address binding, bounded streams,
+session/CSRF/Host/Origin checks, no directory routes or internet exposure;
+QRCoder 1.8.1; native TLS stays mandatory while direct first-contact trust is
+labelled saved key. Browser HTTP is explicitly not claimed encrypted.
+
+Checks: 112 C# checks passed, one symbolic-link fixture skipped; 4 JavaScript
+input/state checks and syntax check passed. Release formatting/build/export and
+archive checks are recorded in VERIFICATION.md. Physical phones/two-PC Wi-Fi,
+normal Windows key-store startup, notifications, and security audit still need
+external validation. The browser preview tool could not reach the temporary
+test page, so a rendered mobile-browser visual check is not claimed.
+
+2026-10-19 — FlowShare 1.1: simpler PC connection
+
+Request: remove the routine password/server-link entry from connecting PCs.
+
+Changes: opening the app starts nearby discovery/receiving by default; choose a
+nearby PC and click Connect, then compare/approve on both screens without typing.
+Approved public keys are remembered and probed on startup. Manual address/code
+entry is a secondary fallback. Automatic startup has a persisted opt-out.
+Devices hides address/key details behind an expander and explains older clients.
+
+Affected files: Core/Models.cs, Networking/TransferEngine.cs and MdnsDiscovery.cs,
+UI/Dialogs.cs, AppShell.cs, DeviceAndHistoryPages.cs, HomeAndSendPages.cs,
+SettingsPage.cs, Shell.xaml, FlowShare.Windows.csproj, tests/Program.cs, guides.
+
+Technical: optional discovery capability and pair-nearby protocol request;
+pin the discovered key for TLS and require matching-key comparison approvals.
+Hidden/blocked PCs reject nearby requests. Global/per-IP prompt limits and the
+existing pending-request timeout remain enforced. File approval is mandatory.
+
+Checks: 72 passed, one symbolic-link fixture skipped; formatting, strict build,
+published screen exports, and package integrity checked. Detailed results and
+remaining native startup/two-PC validation are recorded in VERIFICATION.md.
+Both PCs need 1.1 for connection without typing. Discovery can still be blocked
+by Windows Firewall, guest isolation, or a VPN; manual fallback remains available.
+
+2026-10-19 — FlowShare 1.0 for Windows (development release)
+
+Request: apply the supplied FlowShare design/feature brief to the existing app;
+retain Windows as the target, as confirmed by the user.
+
+Changes: reference-inspired WPF shell with separate Home, Send, Transfers,
+Devices, History, and Settings screens; functional native file/folder selection;
+mDNS/manual pairing; mutual-key TLS transport and receiver approvals; streamed
+folder transfers; checksums and atomic finalization; cancellation/retry;
+duplicate policies; local history/settings; themes and notifications.
+Shared Spaces and Sync are explicitly gated. Browser guests, QR, remote/cloud
+sharing, resumable chunks, and team features are not claimed implemented.
+
+Affected files: source/Core/*, source/Networking/*, source/UI/*,
+source/tests/*, source/build.ps1, source/NuGet.Config, source/.editorconfig,
+README.md, DEVELOPMENT_NOTES.md, ROADMAP.md, VERIFICATION.md, licensing files.
+
+Technical: retained C#/WPF, upgraded to .NET 10; separate typed engine;
+BouncyCastle.Cryptography 2.7.0 TLS 1.2/ECDHE-RSA/AES-GCM with pinned public
+keys; per-user Windows certificate identity; bounded wire/filesystem resources;
+background atomic JSON metadata; native Windows x64 self-contained package.
+Slow-storage timeouts and blocking history persistence found during development
+were addressed before the successful final 10 GiB run.
+
+Checks: 63-check volume run passed, including 1,000 files and an independently
+verified 10 GiB transfer; final non-volume suite passed 59 checks. One
+symbolic-link fixture skipped for missing Windows privilege. Formatter,
+strict build, published UI renders, and final package
+checks are recorded in VERIFICATION.md. Physical two-PC, installed-key-store,
+router/multicast, native notification, and independent security checks remain.
+
+2026-10-18 — Hearth 1.0.1 (predecessor, kept separate)
+
+Fixed the browser page's automatic eight-second check clearing the access-code
+input. Added nine regression checks for input retention, stale responses,
+successful/failed sign-in, expiry, and logout. The original Hearth packages
+remain available; their browser protocol is not FlowShare's encrypted native
+protocol.
