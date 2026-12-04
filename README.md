@@ -1,5 +1,7 @@
 # hopo
 
+<p align="center"><img src="docs/images/hopo-poster.png" alt="hopo: share files with your own devices, right over your Wi-Fi" width="100%"></p>
+
 **Send files, folders, text and links between your own computers and phones over your home Wi-Fi. No cloud, no account, no internet needed.**
 
 hopo (formerly Lantoss) is a free, open-source app for Windows, macOS and Linux. The Android app is coming to Google Play. Files go straight from one device to another on your own network, encrypted, and nothing is uploaded anywhere.
@@ -19,6 +21,33 @@ hopo (formerly Lantoss) is a free, open-source app for Windows, macOS and Linux.
 - **Shared folders and two-way sync.** Share a folder with your other devices, or keep two folders in sync automatically.
 - **Windows extras.** You can right-click files in File Explorer and choose **Send with hopo**. You can also press **Ctrl+Shift+S** in File Explorer to open a ring of your devices and send with one click.
 - **Private by design.** No account, no server and no tracking. hopo works only on your local network and never changes your router or DNS.
+
+---
+
+## How it works
+
+<p align="center"><img src="docs/images/how-it-works.png" alt="Pair once, pick files and a device, the other device accepts" width="100%"></p>
+
+---
+
+## See it
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/screen-home.png" alt="Home: your devices appear on the rings"><br><b>Home.</b> Your devices show up on the rings by themselves. Pick one and send.</td>
+<td width="50%"><img src="docs/images/screen-home-light.png" alt="Home in the light theme"><br><b>Light or dark.</b> hopo follows your system theme, or pick one in Settings.</td>
+</tr>
+<tr>
+<td><img src="docs/images/screen-transfers.png" alt="Transfers with progress and checks"><br><b>Transfers.</b> Live speed and progress. Every file is checked when it arrives.</td>
+<td><img src="docs/images/screen-text-links.png" alt="Text and links shared between devices"><br><b>Text and links.</b> Copy a note or link on one device and open it on another.</td>
+</tr>
+<tr>
+<td><img src="docs/images/screen-devices.png" alt="Devices page with paired devices"><br><b>Devices.</b> Pair once by comparing a code. Choose who can send without asking.</td>
+<td align="center"><img src="docs/images/screen-phone.png" alt="The phone page in a browser" width="240"><br><b>Any phone.</b> Scan the QR code on your PC and send from the phone's browser. No app needed.</td>
+</tr>
+</table>
+
+<sub>Screenshots use sample devices and files.</sub>
 
 ---
 
