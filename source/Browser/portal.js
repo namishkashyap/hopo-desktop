@@ -290,7 +290,19 @@ function startTransferPolling() {
   async function tick() { try { if (!$('sharing').hidden) await refreshTransfers(); } catch { } finally { setTimeout(tick, 1000); } }
   void tick();
 }
+// iPhone copies big photos and videos before the page gets them, which can take a while after Done: say so straight away, so the page doesn't look stuck.
+let preparingTimer = 0;
+function preparing(on) {
+  clearTimeout(preparingTimer);
+  $('picker-icon').className = on ? 'picker-icon blink' : 'picker-icon';
+  $('picker-title').textContent = on ? 'Getting your files ready…' : 'Choose files or photos';
+  $('picker-detail').textContent = on ? 'Big videos take a moment. Tap here to choose again.' : 'Up to 100 files · 2 GB each';
+  if (on) { $('upload-hint').textContent = 'Getting your files ready… Big videos take a moment. Keep this page open.'; preparingTimer = setTimeout(() => { preparing(false); updateTarget(); }, 180000); }
+}
+$('files').addEventListener('click', () => { if (!busy) preparing(true); });
+$('files').addEventListener('cancel', () => { preparing(false); updateTarget(); });
 $('files').addEventListener('change', () => {
+  preparing(false);
   if (busy) return;
   // Add more adds to the list; the same file picked again is not added twice.
   const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
