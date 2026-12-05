@@ -27,7 +27,7 @@ async function fixture(protectedMode, options = {}) {
     document: { getElementById: element, createElement: () => new Element(), documentElement: root, body: element('body'), execCommand: () => { state.clipboard = element('body').children.at(-1).value; return true; }, addEventListener() {} }, AbortController,
     window: { matchMedia: () => systemAppearance },
     localStorage: { getItem: () => { if (options.blockedStorage) throw Error('Storage blocked'); return state.savedAppearance; }, setItem: (key, value) => { if (options.blockedStorage) throw Error('Storage blocked'); state.savedAppearance = value; } },
-    URL, URLSearchParams, location: { search: '' }, performance, setTimeout: () => 0,
+    URL, URLSearchParams, location: { search: '' }, performance, setTimeout: () => 0, clearTimeout: () => {},
     fetch: async (url, options = {}) => {
       if (state.networkFailure) throw new Error('Network unavailable');
       let status = 200, body;
