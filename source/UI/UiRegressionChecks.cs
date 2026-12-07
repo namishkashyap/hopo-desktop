@@ -1,0 +1,194 @@
+using System.Text.Json;
+using System.Windows.Media.Imaging;
+
+namespace Lantoss.UI;
+
+internal static class UiRegressionChecks
+{
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, index);
+            if (child is T typed)
+                yield return typed;
+            foreach (T next in Descendants<T>(child))
+                yield return next;
+        }
+    }
+    public static void Run(AppShell app, string output)
+    {
+        if (!app.Preview)
+            throw new InvalidOperationException("UI regression checks require preview mode.");
+        Directory.CreateDirectory(output);
+        Peer fixture = new()
+        {
+            Name = "NK",
+            Fingerprint = new string('A', 64),
+            Address = "192.168.1.181",
+            Port = 48585,
+            Paired = true,
+            KeyVerified = true,
+            LastSeenUtc = DateTime.MinValue
+        };
+        app.Store.UpsertPeer(fixture);
+        int passed = 0;
+        foreach (string theme in new[] { "Light", "Dark" })
+        {
+            app.ApplyTheme(theme);
+            app.SelectedPeerKey = fixture.Fingerprint;
+            app.Navigate("Send");
+            app.Render(Path.Combine(output, theme + "-Send-NK.png"), theme == "Dark" ? 1000 : 1440, theme == "Dark" ? 720 : 900);
+            ComboBox recipient = Descendants<ComboBox>(app.Window.Content as DependencyObject ?? app.Window).Single(control => control.SelectedItem is Peer);
+            if (!Descendants<TextBlock>(recipient).Any(text => text.Text == "NK"))
+                throw new InvalidDataException("The Send recipient must also honor the device-name display binding.");
+            passed++;
+        }
+        // Exercise the actual menu control and resource updates without rebuilding the page.
+        app.Navigate("Home");
+        if (app.Window.Title != "hopo")
+            throw new InvalidDataException("The window must use the new brand.");
+        app.ShowMenu(true);
+        app.Render(Path.Combine(output, "Menu.png"), 1440, 960);
+        if (app.Find<Grid>("MenuLayer").Visibility != Visibility.Visible || app.Find<StackPanel>("Navigation").Children.OfType<Button>().Count() != (Edition.Pro ? 12 : 8) || app.Find<StackPanel>("Navigation").Children.OfType<Button>().Count(button => System.Windows.Automation.AutomationProperties.GetName(button) is "Home" or "Past connections") != 2)
+            throw new InvalidDataException("The menu must open with Home, the Share and Manage pages and Past connections.");
+        app.Find<StackPanel>("Navigation").Children.OfType<Button>().First(button => System.Windows.Automation.AutomationProperties.GetName(button) == "Devices").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (app.CurrentPage != "Devices" || app.Find<Grid>("MenuLayer").Visibility != Visibility.Collapsed)
+            throw new InvalidDataException("Choosing a menu page must open it and close the menu.");
+        passed++;
+        // Each Home dock button raises its panel above the dock, and pressing it again closes it.
+        app.Navigate("Home");
+        foreach ((string opener, string panel) in new[] { ("Send files", "Send files"),
+            ("Phone", "Open on your phone") })
+        {
+            app.Render(Path.Combine(output, "Home-dock.png"), 1440, 960);
+            Button button = Descendants<Button>((DependencyObject)app.Find<ContentControl>("PageContent").Content).Last(item => System.Windows.Automation.AutomationProperties.GetName(item) == opener);
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            app.Render(Path.Combine(output, "Home-" + opener.Replace(' ', '-') + ".png"), 1440, 960);
+            if (!Descendants<Border>((DependencyObject)app.Find<ContentControl>("PageContent").Content).Any(item => System.Windows.Automation.AutomationProperties.GetName(item) == panel))
+                throw new InvalidDataException("The " + opener + " dock button must open its panel.");
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            app.Render(Path.Combine(output, "Home-dock.png"), 1440, 960);
+            if (Descendants<Border>((DependencyObject)app.Find<ContentControl>("PageContent").Content).Any(item => System.Windows.Automation.AutomationProperties.GetName(item) == panel))
+                throw new InvalidDataException("Pressing " + opener + " again must close its panel.");
+        }
+        passed++;
+        // A phone waiting for approval shows the floating card on Home and the same buttons in the Phone panel.
+        app.Engine.Browser.StartAsync(new("UI approval check", System.Net.IPAddress.Loopback, System.Net.IPAddress.Parse("255.0.0.0"), false), 0).GetAwaiter().GetResult();
+        using (System.Net.Http.HttpClient phone = new(new System.Net.Http.HttpClientHandler { UseProxy = false })
+        {
+            BaseAddress = new Uri(app.Engine.Browser.IpUrl)
+        })
+            phone.GetAsync("/api/session").GetAwaiter().GetResult();
+        app.Window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        app.Navigate("Home");
+        app.Render(Path.Combine(output, "Home-waiting.png"), 1440, 960);
+        DependencyObject waitingHome = (DependencyObject)app.Find<ContentControl>("PageContent").Content;
+        bool Offers(DependencyObject root, string text) => Descendants<Button>(root).Any(button => button.Content as string == text);
+        Border? waitingCard = Descendants<Border>(waitingHome).FirstOrDefault(item => System.Windows.Automation.AutomationProperties.GetName(item) == "Waiting for approval");
+        if (waitingCard?.Visibility != Visibility.Visible || !Offers(waitingCard, "Allow") || !Offers(waitingCard, "Always allow"))
+            throw new InvalidDataException("A waiting phone must show the floating approval card with Allow and Always allow on Home.");
+        Button phoneDock = Descendants<Button>(waitingHome).Last(item => System.Windows.Automation.AutomationProperties.GetName(item) == "Phone");
+        phoneDock.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        app.Render(Path.Combine(output, "Home-Phone-waiting.png"), 1440, 960);
+        Border? phonePanel = Descendants<Border>(waitingHome).FirstOrDefault(item => System.Windows.Automation.AutomationProperties.GetName(item) == "Open on your phone");
+        if (phonePanel == null || !Offers(phonePanel, "Always allow"))
+            throw new InvalidDataException("The Phone panel must offer to allow a waiting phone.");
+        phoneDock.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        app.Engine.Browser.Stop();
+        passed++;
+        // User mode (plain "hopo") shows only Home, Send, Text & links and Transfers; an admin page falls back to Home.
+        app.SetMode(false, false);
+        string[] userPages = app.Find<StackPanel>("Navigation").Children.OfType<Button>().Where(button => button.Visibility == Visibility.Visible).Select(button => System.Windows.Automation.AutomationProperties.GetName(button)).ToArray();
+        app.Navigate("Settings");
+        app.Render(Path.Combine(output, "User-Home.png"), 1440, 960);
+        string[] expectedUserPages = ["Home", "Send files", "Transfers"];
+        if (!userPages.SequenceEqual(expectedUserPages) || app.CurrentPage != "Home" || Descendants<Button>((DependencyObject)app.Find<ContentControl>("PageContent").Content).Any(item => System.Windows.Automation.AutomationProperties.GetName(item) == "Folder"))
+            throw new InvalidDataException("User mode must hide the admin pages and the Folder dock button: " + string.Join(", ", userPages));
+        app.SetMode(true, false);
+        passed++;
+        app.Navigate("Home");
+        passed++;
+        FrameworkElement home = (FrameworkElement)app.Find<ContentControl>("PageContent").Content;
+        ComboBox appearance = app.Find<ComboBox>("AppearanceSelector");
+        app.Render(Path.Combine(output, "Home-before-switch.png"), 1440, 960);
+        Button primary = Descendants<Button>(home).First(button => button.Style == app.Window.FindResource("PrimaryButton"));
+        foreach (string mode in new[] { "Light", "Dark", "System" })
+        {
+            appearance.SelectedItem = mode;
+            app.Render(Path.Combine(output, mode + "-Home.png"), 1440, 960);
+            if (app.Store.Preferences.Theme != mode || new MetadataStore(app.Store.Root).Preferences.Theme != mode)
+                throw new InvalidDataException("Changing appearance must save immediately.");
+            passed++;
+            if (!ReferenceEquals(home, app.Find<ContentControl>("PageContent").Content))
+                throw new InvalidDataException("Appearance must not recreate the active page or lose its state.");
+            if (mode == "System" && !app.Find<TextBlock>("AppearanceStatus").Text.StartsWith("Following Windows", StringComparison.Ordinal))
+                throw new InvalidDataException("System appearance needs visible Windows-following feedback.");
+            passed++;
+            Color expected = ((SolidColorBrush)app.Window.FindResource("OnAccent")).Color;
+            if (!Descendants<TextBlock>(primary).Any(text => ((SolidColorBrush)text.Foreground).Color == expected))
+                throw new InvalidDataException("Primary button labels must update contrast in place.");
+            passed++;
+        }
+        // Exercise Explorer's recipient-picker path without registering shell keys or starting a listener.
+        string explorerFile = Path.Combine(app.Store.Root, "Explorer photo & family 😀.txt");
+        File.WriteAllText(explorerFile, "Preview-only Explorer selection fixture.");
+        // Offscreen previews do not call Application.Run, which normally installs this UI context.
+        SynchronizationContext? previousContext = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(app.Window.Dispatcher));
+        Task prepare = app.PrepareExplorerShareAsync([explorerFile], null);
+        System.Windows.Threading.DispatcherFrame frame = new();
+        System.Windows.Threading.DispatcherTimer timeout = new()
+        {
+            Interval = TimeSpan.FromSeconds(8)
+        };
+        timeout.Tick += (_, _) => frame.Continue = false;
+        _ = prepare.ContinueWith(_ => app.Window.Dispatcher.BeginInvoke(() => frame.Continue = false), TaskScheduler.Default);
+        timeout.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+        timeout.Stop();
+        SynchronizationContext.SetSynchronizationContext(previousContext);
+        if (!prepare.IsCompleted)
+            throw new TimeoutException("Explorer selection did not finish.");
+        prepare.GetAwaiter().GetResult();
+        if (app.CurrentPage != "Send" || app.Selection.Count != 1 || app.Selection[0].Path != explorerFile)
+            throw new InvalidDataException("Explorer must prepare exactly the selected local file in the Send page.");
+        passed++;
+        app.Render(Path.Combine(output, "Explorer-selection.png"), 1440, 960);
+        if (app.Engine.Transfers.Records.Length != 0)
+            throw new InvalidDataException("Choose a PC must not send before a recipient is chosen.");
+        passed++;
+        // The Explorer send ring: one online paired PC, numbered, with the selection summed up in the middle.
+        app.Store.UpsertPeer(new()
+        {
+            Name = "Office PC",
+            Fingerprint = new string('B', 64),
+            Address = "192.168.1.20",
+            Port = 48585,
+            Paired = true,
+            KeyVerified = true,
+            LastSeenUtc = DateTime.UtcNow
+        });
+        string sample = Path.Combine(output, "ring-sample.txt");
+        File.WriteAllText(sample, new string('x', 2048));
+        FrameworkElement ring = SendRing.Preview(app, [sample, output]);
+        ring.Measure(new(312, 312));
+        ring.Arrange(new Rect(0, 0, 312, 312));
+        ring.UpdateLayout();
+        RenderTargetBitmap ringShot = new(312, 312, 96, 96, PixelFormats.Pbgra32);
+        ringShot.Render(ring);
+        PngBitmapEncoder ringFile = new();
+        ringFile.Frames.Add(BitmapFrame.Create(ringShot));
+        using (FileStream shot = File.Create(Path.Combine(output, "Send-ring.png")))
+            ringFile.Save(shot);
+        if (Descendants<Button>(ring).Count(button => System.Windows.Automation.AutomationProperties.GetName(button) == "1. Send to Office PC, PC") != 1 || !Descendants<TextBlock>(ring).Any(text => text.Text == "Send 1 file, 1 folder"))
+            throw new InvalidDataException("The send ring must list the online paired PC by number and sum up the selection.");
+        passed++;
+        File.WriteAllText(Path.Combine(output, "ui-checks.json"), JsonSerializer.Serialize(new
+        {
+            passed,
+            modes = new[] { "Light 1440x900", "Dark 1000x720" },
+            fixture = "Synthetic PREVIEW device NK; no connection, firewall, or keys persisted outside scratch"
+        }));
+    }
+}
