@@ -2,40 +2,36 @@
 
 <p align="center"><img src="docs/images/hopo-poster.png" alt="hopo: share files with your own devices, right over your Wi-Fi" width="100%"></p>
 
-**Send files and folders between your own computers and phones over your home Wi-Fi. No cloud, no account, no internet needed.**
+hopo sends files and folders between your own computers and phones over your home Wi-Fi. Files go directly from one device to the other, encrypted. You don't need an account or an internet connection, and nothing is uploaded anywhere.
 
-hopo (formerly Lantoss) is a free app for Windows, macOS, Linux and Android, with its source open to read. Files go straight from one device to another on your own network, encrypted, and nothing is uploaded anywhere.
+It's free, it runs on Windows, macOS, Linux and Android, and the source is in this repo. It used to be called Lantoss.
 
-**Latest version: 2.8.0 for Windows, Mac, Linux and Android.** All downloads are on the **[Releases page](https://github.com/namishkashyap/hopo-public/releases)**.
+The latest version is 2.8.0. Downloads are on the [Releases page](https://github.com/namishkashyap/hopo-public/releases).
 
 ---
 
 ## What hopo does
 
-- **Send files and whole folders** from one device to another on the same Wi-Fi or home network. Large files are fine, and every file is checked with a SHA-256 checksum when it arrives.
-- **You stay in control.** The receiver sees who is sending what and chooses **Accept** or **Decline**.
-- **Encrypted, pinned connections.** Devices pair once by comparing the same code on both screens. After that, every connection is encrypted (TLS) and checked against the paired device's key.
-- **Phones without an app.** Any phone or tablet (iPhone included) can open hopo's page in its web browser by scanning a QR code, then send and receive files.
-- **Android app.** hopo on Android has the same screens as the computer app, and incoming files can be accepted straight from the notification. It is coming to Google Play; until then, install the APK (see [Android](#android)).
-- **Windows extras.** You can right-click files in File Explorer and choose **Send with hopo**. You can also press **Ctrl+Shift+S** in File Explorer to open a ring of your devices and send with one click.
-- **Private by design.** No account, no server and no tracking. hopo works only on your local network and never changes your router or DNS.
+- Sends files and whole folders between devices on the same Wi-Fi or home network. Big files work, and each file is checked (SHA-256) when it arrives.
+- Asks first. The receiving device shows who is sending what, and you accept or decline.
+- Pairs devices once. Both screens show the same code and you check that it matches. After that the connection is encrypted (TLS) and tied to that device's key.
+- Works with phones that don't have the app. Scan the QR code on your computer and the phone's browser opens hopo's page, where it can send and receive files. This works on iPhone too.
+- Has an Android app with the same screens as the computer app. You can accept incoming files from the notification. It's coming to Google Play; for now you install the APK (see [Android](#android)).
+- On Windows, you can right-click files in File Explorer and choose Send with hopo, or select them and press Ctrl+Shift+S to pick a device.
+- Stays on your network. There's no account, no server and no tracking, and hopo never changes your router or DNS settings.
 
 ---
 
 ## Free and Pro
 
-This is **hopo Free**. It does everything above, with these limits:
+This repo is hopo Free. It does everything listed above, with three limits: it pairs with up to 3 devices, keeps 30 days of transfer history, and takes up to 20 files at a time from a phone's browser.
 
-- up to **3 paired devices**;
-- **30 days** of transfer history;
-- up to **20 files** per send from a phone's browser.
+hopo Pro is a separate download without those limits. It also has:
 
-**hopo Pro** is a separate download with no limits. It adds:
-
-- **Text and links:** copy a note or a link on one device and open it on another;
-- **Shared folders** your other devices and phones can browse, and **two-way folder sync**;
-- **Drop folders** other PCs can send straight into, and **Always accept** for your own devices;
-- **unlimited devices** and **full history with export**.
+- Text and links: copy a note or a link on one device and open it on another.
+- Shared folders that your other devices and phones can browse, and two-way folder sync.
+- Drop folders that other PCs can send straight into, and Always accept for your own devices.
+- History export.
 
 ---
 
@@ -192,7 +188,7 @@ sudo ufw allow from 192.168.0.0/16 to any port 5353,48587 proto udp
 
 ## Android
 
-Requires **Android 10 or later**. Until hopo is on Google Play, you install the APK file directly.
+You need Android 10 or later. Until hopo is on Google Play, you install the APK file yourself.
 
 ### How to install
 
@@ -201,7 +197,7 @@ Requires **Android 10 or later**. Until hopo is on Google Play, you install the 
 2. When the download finishes, tap **Open** (or open **Files → Downloads** and tap `hopo-2.8.0-android.apk`).
 3. If Android says **"For your security, your phone is not allowed to install unknown apps from this source"**, tap **Settings**, turn on **Allow from this source**, and go back.
 4. Tap **Install**.
-   - If **Google Play Protect** shows a warning, tap **More details → Install anyway**. The warning appears for any app that isn't from the Play Store.
+   - If Google Play Protect shows a warning, tap **More details → Install anyway**. It shows this for any app that doesn't come from the Play Store.
 5. Tap **Open**. When hopo asks to send you **notifications**, tap **Allow**, so you can accept incoming files from the notification.
 
 ### First start
