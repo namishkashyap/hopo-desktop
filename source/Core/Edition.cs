@@ -1,6 +1,6 @@
 namespace Lantoss.Core;
 
-/// <summary>What this build includes. hopo Pro has every feature; the free edition (the public hopo-desktop repo) has fewer features and the limits below.</summary>
+/// <summary>What this build includes. hopo Pro has every feature; the free edition (the public hopo-public repo) has fewer features and the limits below.</summary>
 public static class Edition
 {
     public static readonly bool Pro = false;

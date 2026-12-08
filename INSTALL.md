@@ -1,11 +1,11 @@
 # Installing hopo 2.8.0
 
-hopo runs on Windows, macOS and Linux (the Android app is coming to Google Play). Phones (iPhone included) need no app, because they use
+hopo runs on Windows, macOS, Linux and Android. Other phones (iPhone included) need no app, because they use
 the browser page. hopo was called Lantoss until 2.0.2; installing 2.1 replaces it and keeps your settings,
 pairings and history. Install hopo on every computer you want to share between,
 and keep them on the same trusted home Wi-Fi or Ethernet.
 
-Get the files from the **[v2.8.0 release](https://github.com/namishkashyap/hopo-desktop/releases/tag/v2.8.0)**.
+Get the files from the **[v2.8.0 release](https://github.com/namishkashyap/hopo-public/releases/tag/v2.8.0)**.
 
 | Your computer | Download |
 |---|---|
@@ -128,6 +128,29 @@ Uninstall with `./uninstall.sh` (or `sudo ./uninstall.sh` for a system-wide inst
 - **Notifications** use `notify-send`, which most desktops include (package `libnotify-bin`).
 - **Tray icon** needs a desktop with status-icon support (GNOME needs the AppIndicator extension).
   Without one, closing the window minimizes hopo instead.
+
+---
+
+## Android
+
+Requires Android 10 or later.
+
+### Install
+1. On the phone, open the [v2.8.0 release](https://github.com/namishkashyap/hopo-public/releases/tag/v2.8.0) in Chrome and tap `hopo-2.8.0-android.apk`.
+   If Chrome warns about the file type, tap **Download anyway**.
+2. Tap **Open** when the download finishes (or open it from **Files → Downloads**).
+3. If Android blocks installing from this source, tap **Settings**, turn on **Allow from this source**, and go back.
+4. Tap **Install**. If Google Play Protect warns, tap **More details → Install anyway**.
+5. Open hopo and allow **notifications**, so incoming files can be accepted from the notification.
+
+### First run
+- Use the same Wi-Fi as your computers; they appear on Home. Tap one → **Connect** and compare the code on both screens.
+- If a computer is not found, use the menu → **Devices → Manual connection** with the address shown on the computer.
+- Received files are saved in **Downloads/hopo**.
+
+### Update or uninstall
+- Install a newer APK over the old one; pairings are kept.
+- Press and hold the hopo icon → **Uninstall**. Files in Downloads/hopo stay.
 
 ---
 
