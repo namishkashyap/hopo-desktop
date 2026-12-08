@@ -19,7 +19,7 @@
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Icon Id="LantossIcon" SourceFile="$(var.ReleaseDir)\source\UI\Lantoss.ico" />
     <Property Id="ARPPRODUCTICON" Value="LantossIcon" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/namishkashyap/hopo-desktop" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/namishkashyap/hopo-public" />
     <Property Id="ARPNOMODIFY" Value="0" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open $(var.AppName)" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
