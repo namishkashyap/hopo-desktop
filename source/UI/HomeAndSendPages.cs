@@ -820,12 +820,14 @@ internal sealed class HomePage : IPage
             {
                 Close();
                 await Task.Run(() => app.Engine.Browser.ShareAsync(paths, default, phone.Handle));
+                app.Selection.Clear();
                 app.Tell("Sent to " + phone.Label + ". The files appear on that phone's page under Get files from your PC.");
             }
             else if (app.Engine.Peers.FirstOrDefault(p => p.Fingerprint == target && p.Paired && !p.Blocked) is Peer peer)
             {
                 Close();
                 _ = app.Engine.Send(peer, paths);
+                app.Selection.Clear();
                 app.Tell("Transfer queued for " + peer.Name + ". They approve before any file bytes are sent; follow it in Transfers.");
             }
         }
@@ -1110,6 +1112,8 @@ internal sealed class SendPage : IPage
         {
             string[] paths = app.Selection.Select(item => item.Path).ToArray();
             await Task.Run(() => app.Engine.Browser.ShareAsync(paths, default, device.Handle));
+            app.Selection.Clear();
+            Refresh();
             app.Tell("Sent to " + device.Label + ". The files appear on that phone's page under Get files from your PC.");
         }
         catch (Exception error) { app.Error(error); }

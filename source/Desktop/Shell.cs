@@ -895,6 +895,8 @@ internal sealed class Shell : IDisposable
     public void SendSelected(Peer peer, bool navigate = true)
     {
         _ = Engine.Send(peer, Selection.Select(item => item.Path));
+        // The sent files leave the Send list; files added next start a new list.
+        Selection.Clear();
         if (navigate)
             Navigate("Transfers");
         Tell("Transfer queued. The recipient must approve before any file bytes are sent.");
@@ -934,6 +936,7 @@ internal sealed class Shell : IDisposable
             return;
         string[] paths = Selection.Select(item => item.Path).ToArray();
         await Task.Run(() => Engine.Browser.ShareAsync(paths, default, device.Handle));
+        Selection.Clear();
         Tell("Sent to " + device.Label + ". It appears on that phone's page under Files from your PC.");
     }
     /// <summary>Turns browser sharing on, starting the receiver first when it is off.</summary>

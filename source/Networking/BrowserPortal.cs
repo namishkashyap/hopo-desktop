@@ -47,6 +47,8 @@ public sealed partial class BrowserPortal : IDisposable
     private readonly ConcurrentDictionary<string, Offer> offers = new();
     // Limits are per address as well as global, so one device cannot hold every slot and lock out the others.
     public const int AddressConnections = 8, AddressStreams = 2, AddressOffers = 2, NotesPerWindow = 20;
+    /// <summary>Files of one batch a phone may upload at the same time.</summary>
+    public const int ParallelUploads = 2;
     private readonly SemaphoreSlim streams = new(6, 6);
     private readonly ConcurrentDictionary<string, int> addressConnections = new(), addressStreams = new();
     private readonly Dictionary<string, DateTime> cooldowns = [];
@@ -104,7 +106,8 @@ public sealed partial class BrowserPortal : IDisposable
         public string SpaceRoot { get; } = spaceRoot;
         public DateTime ExpiresUtc { get; } = DateTime.UtcNow.AddMinutes(30);
         public int[] States { get; } = new int[manifest.Entries.Count];
-        public int InFlight;
+        /// <summary>Files of this batch being uploaded now (at most <see cref="ParallelUploads"/>), and 1 once the batch is done.</summary>
+        public int InFlight, Finished;
         public CancellationTokenSource Cancellation { get; } = new();
     }
     public event Action? Changed;
@@ -983,17 +986,20 @@ public sealed partial class BrowserPortal : IDisposable
     private async Task UploadAsync(HttpContext context, Offer offer, int index)
     {
         ManifestEntry entry = offer.Manifest.Entries[index];
-        if (Interlocked.CompareExchange(ref offer.InFlight, 1, 0) != 0)
-            throw new IOException("Finish the current file before sending another.");
+        if (Interlocked.Increment(ref offer.InFlight) > ParallelUploads)
+        {
+            Interlocked.Decrement(ref offer.InFlight);
+            throw new IOException("Finish the current files before sending more.");
+        }
         if (offer.ExpiresUtc < DateTime.UtcNow || context.Request.ContentLength != entry.Size || Interlocked.CompareExchange(ref offer.States[index], 1, 0) != 0)
         {
-            offer.InFlight = 0;
+            Interlocked.Decrement(ref offer.InFlight);
             throw new InvalidDataException("This upload expired, was already sent, or has the wrong size.");
         }
         if (!TryStream(context))
         {
             offer.States[index] = 0;
-            offer.InFlight = 0;
+            Interlocked.Decrement(ref offer.InFlight);
             throw new IOException("Several files are already moving. Try again shortly.");
         }
         string temporary = Path.Combine(offer.Folder, ".flowshare-" + Guid.NewGuid().ToString("N") + ".part");
@@ -1009,14 +1015,21 @@ public sealed partial class BrowserPortal : IDisposable
             await using (FileStream output = new(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
                 long remaining = entry.Size;
-                byte[] buffer = new byte[65536];
+                byte[] buffer = new byte[256 * 1024];
+                using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(work.Token);
                 while (remaining > 0)
                 {
-                    using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(work.Token);
                     timeout.CancelAfter(TimeSpan.FromMinutes(3));
-                    int read = await context.Request.Body.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, remaining)), timeout.Token);
-                    if (read == 0)
-                        throw new EndOfStreamException("The browser disconnected before the file finished.");
+                    // Gather at least 64 KB before each disk write (the browser sends small pieces), without waiting longer so progress keeps moving.
+                    int read = 0, wanted = (int)Math.Min(buffer.Length, remaining);
+                    do
+                    {
+                        int got = await context.Request.Body.ReadAsync(buffer.AsMemory(read, wanted - read), timeout.Token);
+                        if (got == 0)
+                            throw new EndOfStreamException("The browser disconnected before the file finished.");
+                        read += got;
+                    }
+                    while (read < wanted && read < 65536);
                     await output.WriteAsync(buffer.AsMemory(0, read), work.Token);
                     digest.AppendData(buffer, 0, read);
                     remaining -= read;
@@ -1028,9 +1041,10 @@ public sealed partial class BrowserPortal : IDisposable
             work.Token.ThrowIfCancellationRequested();
             FileCatalog.CheckSafeDirectory(offer.Folder);
             string destination = KeepBoth(temporary, offer.Folder, entry.RelativePath);
-            offer.States[index] = 2;
+            Interlocked.Exchange(ref offer.States[index], 2);
             offer.Job.Update(record => record with { Files = record.Files.Select((file, at) => at == index ? file with { Status = "Saved · SHA-256 recorded", Bytes = entry.Size } : file).ToList() });
-            if (offer.States.All(state => state == 2))
+            // Two files can finish together: only one of them completes the batch.
+            if (offer.States.All(state => state == 2) && Interlocked.Exchange(ref offer.Finished, 1) == 0)
             {
                 offer.Job.State(TransferState.Completed);
                 RemoveOffer(offer);
@@ -1051,7 +1065,7 @@ public sealed partial class BrowserPortal : IDisposable
                 offer.Job.State(cancelled ? TransferState.Cancelled : TransferState.Failed, TransferEngine.HumanError(error));
             throw;
         }
-        finally { try { File.Delete(temporary); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } offer.InFlight = 0; ReleaseStream(context); }
+        finally { try { File.Delete(temporary); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } Interlocked.Decrement(ref offer.InFlight); ReleaseStream(context); }
     }
     private static string KeepBoth(string temporary, string folder, string name)
     {
@@ -1091,7 +1105,7 @@ public sealed partial class BrowserPortal : IDisposable
         try
         {
             FileCatalog.CheckSafePath(selected.Path);
-            await using FileStream source = new(selected.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan);
+            await using FileStream source = new(selected.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.Asynchronous | FileOptions.SequentialScan);
             if (source.Length != selected.Size || File.GetLastWriteTimeUtc(selected.Path) != selected.ModifiedUtc)
                 throw new IOException("This file changed. Share it again from the PC.");
             ManifestEntry entry = new()
@@ -1131,7 +1145,7 @@ public sealed partial class BrowserPortal : IDisposable
             context.Response.ContentType = "application/octet-stream";
             context.Response.ContentLength = source.Length;
             context.Response.Headers.ContentDisposition = "attachment; filename*=UTF-8''" + Uri.EscapeDataString(entry.RelativePath);
-            byte[] buffer = new byte[65536];
+            byte[] buffer = new byte[256 * 1024];
             int read;
             while ((read = await source.ReadAsync(buffer, work.Token)) > 0)
             {
