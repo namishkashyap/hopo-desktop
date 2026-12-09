@@ -659,6 +659,8 @@ internal sealed class AppShell : IDisposable
     public void SendSelected(Peer peer)
     {
         _ = Engine.Send(peer, Selection.Select(s => s.Path));
+        // The sent files leave the Send list; files added next start a new list.
+        Selection.Clear();
         Navigate("Transfers");
         Tell("Transfer queued. The recipient must approve before any file bytes are sent.");
     }

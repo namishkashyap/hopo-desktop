@@ -200,7 +200,14 @@ public static class FileCatalog
         string? current = Path.GetFullPath(path);
         while (current != null)
         {
-            if ((File.Exists(current) || Directory.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+            // One lookup per level. A level that can't be read counts as missing, as File.Exists and Directory.Exists treat it.
+            FileAttributes attributes;
+            try
+            {
+                attributes = File.GetAttributes(current);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { attributes = 0; }
+            if ((attributes & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Symbolic links, junctions, and cloud placeholders are not supported: " + current);
             current = Path.GetDirectoryName(current);
         }

@@ -37,7 +37,7 @@ const photo = name => /\.(jpe?g|png|gif|webp|heic|heif|bmp|avif|tiff?)$/i.test(n
 const fileKind = name => photo(name) ? 'Photo' : name.includes('.') ? name.split('.').pop().toUpperCase().slice(0, 6) : 'File';
 $('host-address').textContent = (location.hostname ? location.hostname + ' · ' : '') + 'Home Wi-Fi';
 
-let csrf = '', maxFiles = 100, selected = [], busy = false, activeUpload = null, offerAbort = null, offerId = '', cancelled = false;
+let csrf = '', maxFiles = 100, selected = [], busy = false, activeUploads = new Set(), offerAbort = null, offerId = '', cancelled = false;
 let activeSpace = null, activeFolder = '', transferPolling = false, spaceLoad = 0;
 const bytes = size => { const units = ['B','KB','MB','GB']; let at = 0; while (size >= 1024 && at < 3) { size /= 1024; at++; } return `${size.toFixed(at ? 1 : 0)} ${units[at]}`; };
 function notice(message, error = false) { $('notice').textContent = message; $('notice').className = error ? 'error' : ''; }
@@ -244,21 +244,16 @@ function showSelection() {
   $('selection-summary').textContent = `${selected.length} ${selected.length === 1 ? 'file' : 'files'} · ${bytes(selected.reduce((sum, file) => sum + file.size, 0))}`;
 }
 $('selection-clear').addEventListener('click', () => { if (busy) return; selected = []; $('files').value = ''; selectionChanged(); });
-function upload(file, index, before, total) {
+// Two files go up at the same time (the PC accepts two per batch), so a round trip and the PC's save step don't stall each photo.
+const parallelUploads = 2;
+function upload(file, index, progress) {
   return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest(); activeUpload = xhr;
-    let sampledAt = performance.now(), sampledBytes = 0, speed = 0;
+    const xhr = new XMLHttpRequest(); activeUploads.add(xhr);
     xhr.open('PUT', `/api/uploads/${encodeURIComponent(offerId)}/${index}`);
     xhr.setRequestHeader('X-Lantoss-CSRF', csrf);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
-    xhr.upload.onprogress = event => {
-      const now = performance.now(), elapsed = (now - sampledAt) / 1000;
-      if (elapsed >= .25) { speed = Math.max(0, event.loaded - sampledBytes) / elapsed; sampledAt = now; sampledBytes = event.loaded; }
-      const amount = before + event.loaded;
-      $('progress').value = total ? amount * 100 / total : 100;
-      $('transfer-label').textContent = `${file.name} · ${bytes(amount)} of ${bytes(total)}`;
-      $('transfer-speed').textContent = `${rateText(speed)}${speed > 0 && amount < total ? ' · ~' + timeText((total - amount) / speed) + ' left' : amount >= total ? ' · waiting for the PC to finish saving' : ''}`;
-    };
+    xhr.upload.onprogress = event => progress(index, event.loaded);
+    xhr.onloadend = () => activeUploads.delete(xhr);
     xhr.onload = () => { let result = {}; try { result = JSON.parse(xhr.responseText); } catch {} if (xhr.status >= 200 && xhr.status < 300) resolve(result); else reject(new Error(result.error || 'The upload stopped. Check your PC and try again.')); };
     // A file that was moved, deleted or never downloaded (an iCloud photo) fails before any byte is sent; that is not a Wi-Fi problem.
     xhr.onerror = () => file.slice(0, 1).arrayBuffer().then(() => reject(new Error('Connection lost. Keep both devices on the same Wi-Fi.')), () => reject(new Error(`${shown(file.name)} could not be read on this device. If it is in iCloud or was moved, open it once, then choose it again.`)));
@@ -276,18 +271,33 @@ $('send').addEventListener('click', async () => {
     offerAbort = null;
     offerId = offer.id;
     if (cancelled) throw new Error('Upload cancelled.');
-    const total = selected.reduce((sum, file) => sum + file.size, 0); let sent = 0; const startedAt = performance.now();
-    for (let index = 0; index < selected.length; index++) {
-      if (cancelled) throw new Error('Upload cancelled.');
-      await upload(selected[index], index, sent, total); sent += selected[index].size;
-    }
+    const total = selected.reduce((sum, file) => sum + file.size, 0); const startedAt = performance.now(), loaded = selected.map(() => 0);
+    let sampledAt = startedAt, sampledBytes = 0, speed = 0, next = 0;
+    const progress = (index, sent) => {
+      loaded[index] = sent;
+      const amount = loaded.reduce((sum, part) => sum + part, 0), now = performance.now(), elapsed = (now - sampledAt) / 1000;
+      if (elapsed >= .25) { speed = Math.max(0, amount - sampledBytes) / elapsed; sampledAt = now; sampledBytes = amount; }
+      $('progress').value = total ? amount * 100 / total : 100;
+      $('transfer-label').textContent = `${selected[index].name} · ${bytes(amount)} of ${bytes(total)}`;
+      $('transfer-speed').textContent = `${rateText(speed)}${speed > 0 && amount < total ? ' · ~' + timeText((total - amount) / speed) + ' left' : amount >= total ? ' · waiting for the PC to finish saving' : ''}`;
+    };
+    const worker = async () => {
+      while (next < selected.length) {
+        if (cancelled) throw new Error('Upload cancelled.');
+        const index = next++;
+        await upload(selected[index], index, progress); loaded[index] = selected[index].size;
+      }
+    };
+    const workers = Array.from({ length: Math.min(parallelUploads, selected.length) }, worker);
+    // One failed file stops the other one too, and the error shown is the first one.
+    try { await Promise.all(workers); } catch (error) { for (const xhr of activeUploads) xhr.abort(); await Promise.allSettled(workers); throw error; }
     $('progress').value = 100; $('transfer-label').textContent = `${selected.length} ${selected.length === 1 ? 'file saved' : 'files saved'} on your PC.`;
     $('transfer-speed').textContent = `Average upload: ${rateText(total / Math.max(.001, (performance.now() - startedAt) / 1000))}`;
     notice('Done. Your files are saved on the PC.'); selected = []; $('files').value = ''; showSelection(); offerId = '';
   } catch (error) {
     notice(error.message, true); $('transfer-label').textContent = 'Transfer stopped. You can choose files and try again.';
     if (offerId) await request(`/api/uploads/${encodeURIComponent(offerId)}/cancel`, { method: 'POST' }).catch(() => {});
-  } finally { busy = false; activeUpload = null; offerAbort = null; $('cancel').hidden = true; updateTarget(); void refreshTransfers().catch(() => {}); if (activeSpace) void openSpace(activeSpace, activeFolder).catch(() => {}); }
+  } finally { busy = false; activeUploads.clear(); offerAbort = null; $('cancel').hidden = true; updateTarget(); void refreshTransfers().catch(() => {}); if (activeSpace) void openSpace(activeSpace, activeFolder).catch(() => {}); }
 });
-$('cancel').addEventListener('click', () => { cancelled = true; if (activeUpload) activeUpload.abort(); if (offerAbort) offerAbort.abort(); $('transfer-label').textContent = 'Cancelling…'; });
+$('cancel').addEventListener('click', () => { cancelled = true; for (const xhr of activeUploads) xhr.abort(); if (offerAbort) offerAbort.abort(); $('transfer-label').textContent = 'Cancelling…'; });
 connect();

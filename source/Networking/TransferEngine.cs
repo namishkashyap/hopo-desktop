@@ -26,6 +26,8 @@ public sealed partial class TransferEngine : IDisposable
     private readonly Queue<DateTime> nearbyPairAttempts = new();
     // One address may hold four connections before it signs in, so a LAN host cannot take every slot.
     private const int AddressConnections = 4;
+    /// <summary>Files a sender sends ahead of the receiver's checksum replies.</summary>
+    private const int MaxUnconfirmedFiles = 32;
     private readonly ConcurrentDictionary<string, int> inbound = new();
     private readonly Dictionary<string, (DateTime Start, int Count)> textPosts = [];
     private readonly object gate = new();
@@ -551,8 +553,9 @@ public sealed partial class TransferEngine : IDisposable
                     Kind = "accepted",
                     Skipped = plan.Items.Where(i => i.Skip).Select(i => i.Index).ToArray()
                 }, work.Token);
+                byte[] buffer = new byte[256 * 1024];
                 foreach (ReceiveItem item in plan.Items.Where(i => !i.Skip && !i.Entry.Directory))
-                    await ReceiveFileAsync(ssl, client, fingerprint, job, plan, item, work.Token);
+                    await ReceiveFileAsync(ssl, client, fingerprint, job, plan, item, buffer, work.Token);
                 Wire.Require(await Wire.ReadAsync(ssl, work.Token), "finish");
                 work.Token.ThrowIfCancellationRequested();
                 if (store.Trusted(fingerprint) == null)
@@ -703,7 +706,7 @@ public sealed partial class TransferEngine : IDisposable
         }
         finally { pairingTimeout?.Cancel(); pairingTimeout?.Dispose(); pairing.Release(); }
     }
-    private async Task ReceiveFileAsync(Stream ssl, TcpClient client, string fingerprint, TransferJob job, ReceivePlan plan, ReceiveItem item, CancellationToken token)
+    private async Task ReceiveFileAsync(Stream ssl, TcpClient client, string fingerprint, TransferJob job, ReceivePlan plan, ReceiveItem item, byte[] buffer, CancellationToken token)
     {
         WireMessage header = await Wire.ReadAsync(ssl, token);
         Wire.Require(header, "file");
@@ -719,9 +722,8 @@ public sealed partial class TransferEngine : IDisposable
         try
         {
             using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            await using (FileStream file = new(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            await using (FileStream file = new(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
-                byte[] buffer = new byte[65536];
                 long remaining = item.Entry.Size;
                 // One timeout per file, pushed back after every read, and the pairing re-checked once a second: not both for every 64 KB.
                 using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -736,9 +738,16 @@ public sealed partial class TransferEngine : IDisposable
                             throw new AuthenticationException("The sender's access was revoked.");
                     }
                     timeout.CancelAfter(TimeSpan.FromMinutes(3));
-                    int read = await ssl.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, remaining)), timeout.Token);
-                    if (read == 0)
-                        throw new EndOfStreamException("The sender disconnected before the file finished.");
+                    // Gather at least 64 KB before each disk write (small TLS records otherwise mean many tiny writes), but never wait for more so progress keeps moving on slow links.
+                    int read = 0, wanted = (int)Math.Min(buffer.Length, remaining);
+                    do
+                    {
+                        int got = await ssl.ReadAsync(buffer.AsMemory(read, wanted - read), timeout.Token);
+                        if (got == 0)
+                            throw new EndOfStreamException("The sender disconnected before the file finished.");
+                        read += got;
+                    }
+                    while (read < wanted && read < 65536);
                     await file.WriteAsync(buffer.AsMemory(0, read), token);
                     hash.AppendData(buffer, 0, read);
                     remaining -= read;
@@ -833,6 +842,19 @@ public sealed partial class TransferEngine : IDisposable
             if (skipped.Any(i => i < 0 || i >= manifest.Entries.Count || manifest.Entries[i].Directory))
                 throw new ProtocolException("The recipient sent invalid duplicate-file choices.");
             job.Update(r => r with { TotalBytes = manifest.Entries.Where((_, i) => !skipped.Contains(i)).Sum(e => e.Size) });
+            // Files sent but not yet confirmed. The next file goes out while the receiver still checks and saves the last ones, so a slow or
+            // distant network doesn't add a round trip and a disk flush per file. Every hopo receiver handles files one by one, so older ones work too.
+            Queue<(int Index, ManifestEntry Entry)> unconfirmed = new();
+            byte[] buffer = new byte[256 * 1024];
+            async Task ConfirmAsync()
+            {
+                (int sentIndex, ManifestEntry sent) = unconfirmed.Dequeue();
+                WireMessage result = await Wire.ReadAsync(channel.Stream, token, 300);
+                Wire.Require(result, "verified");
+                if (result.Index != sentIndex || !string.Equals(result.Sha256, sent.Sha256, StringComparison.OrdinalIgnoreCase))
+                    throw new ProtocolException("The recipient did not verify the original file bytes.");
+                job.Verified(sent);
+            }
             foreach ((ManifestEntry entry, int index) in manifest.Entries.Select((e, i) => (e, i)))
             {
                 token.ThrowIfCancellationRequested();
@@ -855,9 +877,8 @@ public sealed partial class TransferEngine : IDisposable
                     Kind = "file",
                     Index = index
                 }, token);
-                await using (FileStream file = new(entry.SourcePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                await using (FileStream file = new(entry.SourcePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.Asynchronous | FileOptions.SequentialScan))
                 {
-                    byte[] buffer = new byte[65536];
                     long remaining = entry.Size;
                     using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                     while (remaining > 0)
@@ -872,13 +893,14 @@ public sealed partial class TransferEngine : IDisposable
                         job.Advance(read);
                     }
                 }
-                job.State(TransferState.Verifying);
-                WireMessage result = await Wire.ReadAsync(channel.Stream, token, 300);
-                Wire.Require(result, "verified");
-                if (result.Index != index || !string.Equals(result.Sha256, entry.Sha256, StringComparison.OrdinalIgnoreCase))
-                    throw new ProtocolException("The recipient did not verify the original file bytes.");
-                job.Verified(entry);
+                unconfirmed.Enqueue((index, entry));
+                if (unconfirmed.Count >= MaxUnconfirmedFiles)
+                    await ConfirmAsync();
             }
+            if (unconfirmed.Count > 0)
+                job.State(TransferState.Verifying);
+            while (unconfirmed.Count > 0)
+                await ConfirmAsync();
             await Wire.WriteAsync(channel.Stream, new()
             {
                 Kind = "finish"
