@@ -199,15 +199,21 @@ function startTransferPolling() {
   async function tick() { try { if (!$('sharing').hidden) await refreshTransfers(); } catch { } finally { setTimeout(tick, 1000); } }
   void tick();
 }
-// iPhone copies big photos and videos before the page gets them, which can take a while after Done: say so straight away, so the page doesn't look stuck.
-let preparingTimer = 0;
+// After Done, iPhone Safari converts every picked video to a full-quality movie, one at a time, and hands the page nothing until the last one is ready (iCloud items download first).
+// So wait as long as it takes, with a running clock, and only give up after 30 minutes.
+let preparingTimer = 0, preparingClock = 0;
+const appleTouch = /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent || '') || (globalThis.navigator?.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const pickerDetail = () => `Up to ${maxFiles} files · 2 GB each`;
 function preparing(on) {
-  clearTimeout(preparingTimer);
+  clearTimeout(preparingTimer); clearInterval(preparingClock);
   $('picker-icon').className = on ? 'picker-icon blink' : 'picker-icon';
   $('picker-title').textContent = on ? 'Getting your files ready…' : 'Choose files or photos';
   $('picker-detail').textContent = on ? 'Big videos take a moment. Tap here to choose again.' : pickerDetail();
-  if (on) { $('upload-hint').textContent = 'Getting your files ready… Big videos take a moment. Keep this page open.'; preparingTimer = setTimeout(() => { preparing(false); updateTarget(); }, 180000); }
+  if (!on) return;
+  const started = Date.now();
+  const tick = () => { const waited = (Date.now() - started) / 1000; $('upload-hint').textContent = `Getting your files ready… ${waited >= 1 ? timeText(waited) + ' so far. ' : ''}` + (appleTouch ? 'iPhone prepares each video, one at a time, before this page can list anything. Long videos take a few minutes; picking fewer at a time starts sending sooner. Keep this page open.' : 'Big videos take a moment. Keep this page open.'); };
+  tick(); preparingClock = setInterval(tick, 1000);
+  preparingTimer = setTimeout(() => { preparing(false); updateTarget(); }, 1800000);
 }
 $('files').addEventListener('click', () => { if (!busy) preparing(true); });
 $('files').addEventListener('cancel', () => { preparing(false); updateTarget(); });
